@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f11;--bg2:#16161a;--bg3:#1e1e24;--bg4:#26262e;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--text:#f0eff4;--text2:#9896a8;--text3:#5c5a6e;--accent:#ff7a59;--accent2:#ff9e85;--green:#3ecf8e;--gbg:rgba(62,207,142,0.1);--amber:#f59e0b;--abg:rgba(245,158,11,0.1);--red:#f87171;--rbg:rgba(248,113,113,0.1);--blue:#60a5fa;--bbg:rgba(96,165,250,0.1);--r:10px;--rl:14px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
+.shell{display:flex;min-height:100vh;}
+.sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;}
+.main{margin-left:230px;padding:32px;flex:1;max-width:1080px;}
+.logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;}
+.logo-name{font-size:13px;font-weight:600;color:var(--text);}
+.logo-sub{font-size:11px;color:var(--text3);}
+.conn-pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;background:var(--bg3);color:var(--text3);border:1px solid var(--border);}
+.conn-pill.live{background:var(--gbg);color:var(--green);border-color:rgba(62,207,142,0.3);}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;}
+.nav-sec{padding:0 12px;margin-bottom:8px;}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.ni:hover{background:var(--bg3);color:var(--text);}
+.ni.active{background:rgba(255,122,89,0.12);color:var(--accent2);}
+.ni-icon{font-size:14px;width:18px;text-align:center;}
+.token-wrap{margin:16px 12px 0;padding-top:16px;border-top:1px solid var(--border);}
+.token-wrap label{font-size:10px;color:var(--text3);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.token-wrap input{width:100%;padding:8px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:11px;font-family:'DM Mono',monospace;}
+.token-wrap input:focus{outline:none;border-color:var(--accent);}
+#cbtn{width:100%;margin-top:7px;padding:8px;border-radius:8px;background:var(--accent);border:none;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s;}
+#cbtn:hover{background:var(--accent2);}
+#cbtn:disabled{opacity:.5;cursor:not-allowed;}
+#cstat{font-size:11px;margin-top:5px;min-height:15px;text-align:center;}
+.panel{display:none;}.panel.active{display:block;}
+.pg-title{font-size:22px;font-weight:600;margin-bottom:4px;}
+.pg-sub{font-size:14px;color:var(--text2);margin-bottom:24px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:16px;}
+.ctitle{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.met{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.met-lbl{font-size:12px;color:var(--text3);margin-bottom:6px;}
+.met-val{font-size:26px;font-weight:600;}
+.met-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500;}
+input[type=text],input[type=number],input[type=datetime-local],select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color .15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);}
+textarea{resize:vertical;min-height:80px;}
+.f{margin-bottom:14px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.btn{padding:9px 18px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;font-weight:500;}
+.btn:hover{background:var(--bg4);}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-p:hover{background:var(--accent2);}
+.btn-g{background:var(--gbg);border-color:rgba(62,207,142,0.3);color:var(--green);}
+.btn-g:hover{background:rgba(62,207,142,0.18);}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;}
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.bg{background:var(--gbg);color:var(--green);}
+.ba{background:var(--abg);color:var(--amber);}
+.br{background:var(--rbg);color:var(--red);}
+.bb{background:var(--bbg);color:var(--blue);}
+.bo{background:rgba(255,122,89,0.15);color:var(--accent);}
+.alert{padding:11px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;border-left:3px solid;}
+.ai{background:var(--bbg);color:var(--blue);border-color:var(--blue);}
+.aw{background:var(--abg);color:var(--amber);border-color:var(--amber);}
+.as{background:var(--gbg);color:var(--green);border-color:var(--green);}
+.ad{background:var(--rbg);color:var(--red);border-color:var(--red);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--text3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid var(--border);}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:rgba(255,255,255,0.02);}
+.tog{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.tog.on{background:rgba(255,122,89,0.2);border-color:var(--accent);color:var(--accent2);}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.out{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.7;min-height:120px;}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px;}
+.ava{width:30px;height:30px;border-radius:50%;background:rgba(255,122,89,0.2);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;margin-right:8px;flex-shrink:0;vertical-align:middle;}
+.sug{display:none;background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:200px;overflow-y:auto;}
+.sug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px;}
+.sug-item:hover{background:var(--bg4);}
+.sug-item:last-child{border-bottom:none;}
+.sel-contact{display:none;margin-top:8px;padding:9px 12px;background:rgba(255,122,89,0.08);border:1px solid rgba(255,122,89,0.2);border-radius:8px;font-size:13px;color:var(--accent2);align-items:center;justify-content:space-between;}
+.copy-big{width:100%;padding:14px;border-radius:8px;background:var(--accent);border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:12px;transition:all .15s;letter-spacing:.01em;}
+.copy-big:hover{background:var(--accent2);}
+.copy-big.copied{background:var(--green);color:#fff;}
+.hs-link{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--text3);text-decoration:none;}
+.hs-link:hover{color:var(--accent2);}
+.step-list{counter-reset:steps;}
+.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.step-n{width:24px;height:24px;border-radius:50%;background:rgba(255,122,89,0.2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px;}
+.step-body{flex:1;font-size:13px;color:var(--text2);line-height:1.6;}
+.step-title{font-weight:500;color:var(--text);margin-bottom:2px;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:16px;}.g2,.g4{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div class="logo-name">Sales Command</div>
+    <div class="logo-sub">Healthcare Staffing</div>
+    <div class="conn-pill" id="conn-pill"><span class="dot"></span><span id="conn-label">Not connected</span></div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Overview</div>
+    <button class="ni active" onclick="go('dash',this)"><span class="ni-icon">◉</span>Dashboard</button>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">CRM</div>
+    <button class="ni" onclick="go('log',this)"><span class="ni-icon">📞</span>Log Call</button>
+    <button class="ni" onclick="go('deals',this)"><span class="ni-icon">💼</span>Deals Pipeline</button>
+    <button class="ni" onclick="go('contacts',this)"><span class="ni-icon">👤</span>Contacts</button>
+    <button class="ni" onclick="go('cadence',this)"><span class="ni-icon">🔁</span>Cadence</button>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Tools</div>
+    <button class="ni" onclick="go('jobs',this)"><span class="ni-icon">🏥</span>Aya Jobs</button>
+    <button class="ni" onclick="go('rates',this)"><span class="ni-icon">💲</span>Rate Calculator</button>
+    <button class="ni" onclick="go('drafts',this)"><span class="ni-icon">✉️</span>Email Drafts</button>
+  </div>
+  <div class="token-wrap">
+    <label><span style="color:var(--text3)">HubSpot token</span></label>
+    <input type="password" id="tok" placeholder="pat-na2-..." autocomplete="off">
+    <button id="cbtn" onclick="connect()">Connect to HubSpot</button>
+    <div id="cstat"></div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="panel-dash" class="panel active">
+  <div class="pg-title">Sales Command Center</div>
+  <div class="pg-sub" id="dash-sub">Enter your HubSpot token in the sidebar to load live data.</div>
+  <div class="g4">
+    <div class="met"><div class="met-lbl">Open deals</div><div class="met-val" id="m1">—</div><div class="met-sub">active pipeline</div></div>
+    <div class="met"><div class="met-lbl">Contacts</div><div class="met-val" id="m2">—</div><div class="met-sub">in HubSpot CRM</div></div>
+    <div class="met"><div class="met-lbl">At-risk deals</div><div class="met-val" id="m3">—</div><div class="met-sub" style="color:var(--red)">14+ days silent</div></div>
+    <div class="met"><div class="met-lbl">Priority contacts</div><div class="met-val" id="m4">—</div><div class="met-sub">CNO/CFO/CHRO etc.</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Pipeline — recent deals</div>
+      <div id="dd"><div class="empty">Connect HubSpot to load deals</div></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Priority contacts</div>
+      <div id="dc"><div class="empty">Connect HubSpot to load contacts</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG CALL -->
+<div id="panel-log" class="panel">
+  <div class="pg-title">Log a call</div>
+  <div class="pg-sub">Format your call log and copy it directly into HubSpot.</div>
+  <div class="g2">
+    <div>
+      <div class="alert ai" style="margin-bottom:16px;">
+        <strong>How it works:</strong> Fill in what you know → click the big Copy button → open HubSpot → find the contact → click Log Activity → paste. Takes 15 seconds.
+      </div>
+      <div class="f">
+        <label>Contact (search your HubSpot contacts)</label>
+        <input type="text" id="lcs" placeholder="Type name or company..." oninput="srchC(this.value)" autocomplete="off">
+        <div class="sug" id="lcsugg"></div>
+        <input type="hidden" id="lcid">
+        <div class="sel-contact" id="lcsel"></div>
+      </div>
+      <div class="fr">
+        <div><label>Date &amp; time</label><input type="datetime-local" id="ldt" oninput="prevLog()"></div>
+        <div><label>Duration (min)</label><input type="number" id="ldur" placeholder="20" min="1" oninput="prevLog()"></div>
+      </div>
+      <div class="f"><label>Call notes</label><textarea id="lnotes" placeholder="e.g. Discussed 15 ICU travelers, Q2 start, pricing concern, follow up next week..." oninput="prevLog()"></textarea></div>
+      <div class="f">
+        <label>Outcome</label>
+        <div class="tg" id="lout">
+          <button class="tog on" onclick="ptog(this,'lout')">Follow-up scheduled</button>
+          <button class="tog" onclick="ptog(this,'lout')">Proposal requested</button>
+          <button class="tog" onclick="ptog(this,'lout')">No decision</button>
+          <button class="tog" onclick="ptog(this,'lout')">Closed won</button>
+          <button class="tog" onclick="ptog(this,'lout')">Not interested</button>
+        </div>
+      </div>
+      <div class="f"><label>Next step</label><input type="text" id="lnext" placeholder="e.g. Send rate sheet Thursday · Call back 3/28" oninput="prevLog()"></div>
+    </div>
+    <div>
+      <div class="ctitle">Formatted call log</div>
+      <div class="out" id="lprev">Fill in the form — your formatted call log appears here.</div>
+      <button class="copy-big" id="copybig" onclick="bigCopy()">📋 Copy call log to clipboard</button>
+      <a class="hs-link" href="https://app.hubspot.com" target="_blank">→ Open HubSpot to paste ↗</a>
+      <hr>
+      <div class="ctitle" style="margin-top:0">Paste into HubSpot</div>
+      <div class="step"><div class="step-n">1</div><div class="step-body"><div class="step-title">Find the contact in HubSpot</div>Go to Contacts → search the person's name → open their record.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body"><div class="step-title">Click "Log Activity"</div>In the activity feed on the contact record, click Log Activity → Call.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body"><div class="step-title">Paste and save</div>Paste the copied log into the Notes field → set outcome → Save. Syncs to Dynamics automatically.</div></div>
+      <div id="lres" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DEALS -->
+<div id="panel-deals" class="panel">
+  <div class="pg-title">Deals pipeline</div>
+  <div class="pg-sub">Live from your HubSpot pipeline.</div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:flex-end;flex-wrap:wrap;">
+    <div><label>Stage</label><select id="dsf" onchange="renderDeals()" style="width:190px;"><option value="">All stages</option></select></div>
+    <div><label>Search</label><input type="text" id="dss" placeholder="Deal name..." oninput="renderDeals()" style="width:200px;"></div>
+    <button class="btn" onclick="connect()">↻ Refresh</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="dtbl"><div class="empty">Connect HubSpot to load pipeline</div></div>
+  </div>
+</div>
+
+<!-- CONTACTS -->
+<div id="panel-contacts" class="panel">
+  <div class="pg-title">Contacts</div>
+  <div class="pg-sub">Your HubSpot contacts — filter by target title.</div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end;">
+    <div><label>Title</label>
+      <select id="ctf" onchange="renderContacts()" style="width:200px;">
+        <option value="">All titles</option>
+        <option>CNO</option><option>ACNO</option><option>CFO</option><option>CEO</option>
+        <option>COO</option><option>CHRO</option><option>VP HR</option>
+        <option>VP Patient Care</option><option>Director of Finance</option>
+      </select>
+    </div>
+    <div><label>Search</label><input type="text" id="css" placeholder="Name or company..." oninput="renderContacts()" style="width:200px;"></div>
+    <button class="btn" onclick="connect()">↻ Refresh</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="ctbl"><div class="empty">Connect HubSpot to load contacts</div></div>
+  </div>
+</div>
+
+<!-- CADENCE -->
+<div id="panel-cadence" class="panel">
+  <div class="pg-title">Cadence tracker</div>
+  <div class="pg-sub">Open deals ranked by days silent. Red = needs action today.</div>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <div id="cadtbl"><div class="empty">Connect HubSpot to load cadence</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Recommended sequences</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        <strong style="color:var(--text);">CNO/ACNO:</strong> Day 1 call → Day 3 email → Day 7 LinkedIn → Day 14 VM → Day 21 case study<br>
+        <strong style="color:var(--text);">CFO:</strong> Day 1 email (rate) → Day 5 call → Day 10 pro forma → Day 21 follow-up<br>
+        <strong style="color:var(--text);">CHRO/VP HR:</strong> Day 1 compliance deck → Day 4 call → Day 12 reference → Day 20 check-in<br>
+        <strong style="color:var(--text);">VP PCS:</strong> Day 1 specialty deck → Day 4 call → Day 10 peer ref → Day 18 check-in<br>
+        <strong style="color:var(--accent);">Rule:</strong> No open deal goes 10+ days without a touch.
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">At-risk deals</div>
+      <div id="atrisk"><div class="empty" style="padding:20px;">Connect HubSpot</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RATES -->
+<div id="panel-rates" class="panel">
+  <div class="pg-title">Rate calculator</div>
+  <div class="pg-sub">Bill rate modeling — your burden vs Aya Healthcare.</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Inputs</div>
+      <div class="fr"><div><label>Weekly gross pay</label><input type="number" id="rp" value="2000" oninput="calcR()"></div><div><label>Contract weeks</label><input type="number" id="rw" value="13" oninput="calcR()"></div></div>
+      <div class="fr"><div><label>Your burden (%)</label><input type="number" id="rby" value="22.5" step="0.1" oninput="calcR()"></div><div><label>Aya burden (%)</label><input type="number" id="rba" value="17" step="0.1" oninput="calcR()"></div></div>
+      <div class="fr"><div><label>Your margin (%)</label><input type="number" id="rm" value="18" step="0.1" oninput="calcR()"></div><div><label>Specialty</label><select id="rs" onchange="calcR()"><option value="1.0">ICU/CVICU</option><option value="0.98">ER/Trauma</option><option value="0.95">OR/PACU</option><option value="0.92">L&D</option><option value="0.85">Med/Surg</option><option value="0.90">Telemetry</option></select></div></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px;">Share your Pro Forma in this conversation to build a custom cost model.</div>
+    </div>
+    <div>
+      <div id="rcards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;"></div>
+      <div class="card"><div class="ctitle">Rate intelligence</div><div id="rnarr" style="font-size:13px;color:var(--text2);line-height:1.7;"></div><hr><div class="ctitle" style="margin-top:0;">Defending the difference</div><div style="font-size:13px;color:var(--text2);line-height:1.7;">Your higher burden (22.5% vs 17%) reflects stronger benefits, workers comp, and compliance coverage. Position this as <strong style="color:var(--text);">risk reduction</strong> to CFOs — lower burden = more exposure on audits. For CNOs, lead with time-to-fill and specialty match, not rate.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL DRAFTS -->
+<div id="panel-drafts" class="panel">
+  <div class="pg-title">Email drafts</div>
+  <div class="pg-sub">Title-specific outreach — click any draft to copy it.</div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ctitle">CNO / ACNO</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Angle: Time-to-fill, clinical quality, traveler retention</div>
+        <div class="out" style="min-height:auto;" id="d-cno">Subject: ICU vacancy data for [market] — travelers available now
+
+Hi [Name],
+
+I work with CNOs across the region when travel demand outpaces what internal teams can absorb.
+
+We have credentialed CVICU travelers available in [state] who could start within 2 weeks. I'd like to share our time-to-fill data for comparable placements — it's usually a useful benchmark.
+
+Would a 15-minute call this week work?
+
+[Your name]</div>
+        <button class="btn btn-sm btn-p" style="margin-top:10px;" onclick="copyDraft('d-cno',this)">Copy draft</button>
+      </div>
+      <div class="card">
+        <div class="ctitle">CHRO / VP HR</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Angle: Credentialing speed, compliance, JC readiness</div>
+        <div class="out" style="min-height:auto;" id="d-chro">Subject: Credentialing in 48 hours — realistic?
+
+Hi [Name],
+
+Most staffing firms quote 2–3 weeks for credentialing. We've brought it to 48 hours for facilities with urgent need — without cutting compliance corners.
+
+For HR leadership, that means fewer fire drills, cleaner audit trails, and travelers who arrive ready to work on day one.
+
+15 minutes this week to walk through the process?
+
+[Your name]</div>
+        <button class="btn btn-sm btn-p" style="margin-top:10px;" onclick="copyDraft('d-chro',this)">Copy draft</button>
+      </div>
+      <div class="card">
+        <div class="ctitle">CEO / COO</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Angle: Operational risk, single-partner simplicity</div>
+        <div class="out" style="min-height:auto;" id="d-ceo">Subject: Single staffing partner — how 3 health systems simplified their travel program
+
+Hi [Name],
+
+Managing 4–5 staffing vendors creates real operational risk — inconsistent credentialing, rate opacity, and no single point of accountability when things go wrong.
+
+Three regional health systems consolidated to a single partner last year. I'd like to share what they told us about the outcome.
+
+Worth a brief conversation?
+
+[Your name]</div>
+        <button class="btn btn-sm btn-p" style="margin-top:10px;" onclick="copyDraft('d-ceo',this)">Copy draft</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctitle">CFO / Director of Finance</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Angle: Rate transparency, burden comparison, pro forma</div>
+        <div class="out" style="min-height:auto;" id="d-cfo">Subject: What Aya charges vs. what you'd pay us — honest comparison
+
+Hi [Name],
+
+I know you're evaluating travel nurse costs carefully. Our bill rates run approximately $100–150/week lower than Aya's for equivalent ICU placements — largely because our burden structure is different.
+
+I've built a simple pro forma I can share that models total contract cost across 5, 10, or 15 travelers. Takes 10 minutes to walk through.
+
+Would that be useful?
+
+[Your name]</div>
+        <button class="btn btn-sm btn-p" style="margin-top:10px;" onclick="copyDraft('d-cfo',this)">Copy draft</button>
+      </div>
+      <div class="card">
+        <div class="ctitle">VP Patient Care Services</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Angle: Specialty matching, float pool flexibility, ratios</div>
+        <div class="out" style="min-height:auto;" id="d-vpcs">Subject: 3 ICU travelers available in [state] — specialty matched
+
+Hi [Name],
+
+I work with VP Patient Care leaders who need specialty-specific travelers quickly — not whoever happens to be available.
+
+We have CVICU-credentialed nurses in [state] ready for a 13-week assignment. All have 3+ years ICU experience, BLS/ACLS current.
+
+I'd love to understand your current unit needs and see if there's a fit. 15 minutes?
+
+[Your name]</div>
+        <button class="btn btn-sm btn-p" style="margin-top:10px;" onclick="copyDraft('d-vpcs',this)">Copy draft</button>
+      </div>
+      <div class="card">
+        <div class="ctitle">Subject line swipe file</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+          "ICU vacancy data for [their market]"<br>
+          "What Aya charges vs. what you'd pay us"<br>
+          "Credentialing in 48h — realistic?"<br>
+          "3 CVICU travelers available in [state] now"<br>
+          "Single staffing partner — 3 health systems did it"<br>
+          "Quick question about your travel program"<br>
+          "Re: staffing ratios at [health system]"
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- JOBS TRACKER -->
+<div id="panel-jobs" class="panel">
+  <div class="pg-title">Aya jobs tracker</div>
+  <div class="pg-sub">Live data from your scraper · Updates when you redeploy <code style="font-size:12px;background:var(--bg3);padding:1px 6px;border-radius:4px;">aya-jobs.json</code></div>
+
+  <div id="jobs-alert" class="alert ai" style="margin-bottom:16px;">Loading jobs data...</div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end;">
+    <div><label>State</label><select id="jf-state" onchange="filterJobs()" style="width:90px;"><option value="">All</option></select></div>
+    <div><label>Profession</label><select id="jf-prof" onchange="filterJobs()" style="width:120px;"><option value="">All</option><option>Nursing</option><option>Allied</option></select></div>
+    <div><label>Specialty</label><select id="jf-spec" onchange="filterJobs()" style="width:150px;"><option value="">All specialties</option></select></div>
+    <div><label>Status</label><select id="jf-status" onchange="filterJobs()" style="width:100px;"><option value="">All</option><option value="new">New</option><option value="active">Active</option><option value="removed">Removed</option></select></div>
+    <div><label>Search</label><input type="text" id="jf-search" placeholder="Title, facility, city..." oninput="filterJobs()" style="width:200px;"></div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Title</th><th>Facility</th><th>Location</th><th>Profession</th><th>Specialty</th><th>Pay</th><th>Shift</th><th>Days open</th><th>Status</th></tr></thead>
+        <tbody id="job-tbody"><tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text3);">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--text2);margin-top:10px;" id="job-summary"></div>
+
+  <hr>
+  <div class="card-title" style="margin-top:0;">How to update this list</div>
+  <div style="font-size:13px;color:var(--text2);line-height:1.7;">
+    1. Run <code style="background:var(--bg3);padding:1px 6px;border-radius:4px;">node scraper.js</code> in <code style="background:var(--bg3);padding:1px 6px;border-radius:4px;">C:\aya-scraper</code><br>
+    2. Copy <code style="background:var(--bg3);padding:1px 6px;border-radius:4px;">aya-jobs.json</code> into your <code style="background:var(--bg3);padding:1px 6px;border-radius:4px;">sales-v5</code> Netlify folder<br>
+    3. Redeploy to Netlify — jobs update instantly
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────
+let TOK = localStorage.getItem('hs_tok')||'';
+let deals=[], contacts=[], stimer;
+const TITLES = ['cno','acno','cfo','ceo','coo','chro','vp hr','vp patient','director of finance'];
+
+// ── INIT ─────────────────────────────────────────────────
+document.getElementById('tok').value = TOK;
+document.getElementById('ldt').value = new Date().toISOString().slice(0,16);
+calcR();
+if(TOK) connect();
+
+// ── NAV ──────────────────────────────────────────────────
+function go(tab, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+  if(tab==='deals') renderDeals();
+  if(tab==='contacts') renderContacts();
+  if(tab==='cadence') renderCadence();
+}
+function ptog(btn,gid){ document.querySelectorAll('#'+gid+' .tog').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); prevLog(); }
+
+// ── API ──────────────────────────────────────────────────
+async function api(path, opts={}){
+  const url = 'https://api.hubapi.com'+path;
+  const hdrs = {'Authorization':'Bearer '+TOK,'Content-Type':'application/json',...(opts.headers||{})};
+  // Try direct first (works on Netlify), fall back to CORS proxy
+  try {
+    const r = await fetch(url, {...opts, headers:hdrs});
+    if(r.status===401) throw new Error('401');
+    if(r.status===403) throw new Error('403');
+    if(!r.ok) throw new Error(r.status);
+    return r.json();
+  } catch(e) {
+    if(e.message==='401'||e.message==='403') throw e;
+    // CORS fallback
+    const proxy = 'https://corsproxy.io/?'+encodeURIComponent(url);
+    const r2 = await fetch(proxy, {...opts, headers:hdrs});
+    if(r2.status===401) throw new Error('401');
+    if(r2.status===403) throw new Error('403');
+    if(!r2.ok) throw new Error(r2.status);
+    return r2.json();
+  }
+}
+
+// ── CONNECT ──────────────────────────────────────────────
+async function connect(){
+  const input = document.getElementById('tok').value.trim();
+  if(input) TOK = input;
+  if(!TOK){ stat('Enter your token first','var(--amber)'); return; }
+  localStorage.setItem('hs_tok', TOK);
+  const btn = document.getElementById('cbtn');
+  btn.disabled=true; btn.textContent='Connecting...';
+  stat('<span class="spin"></span>Connecting...','var(--text2)');
+  try {
+    const [cr,dr] = await Promise.all([
+      api('/crm/v3/objects/contacts?limit=100&properties=firstname,lastname,jobtitle,company,email,phone'),
+      api('/crm/v3/objects/deals?limit=100&properties=dealname,amount,dealstage,closedate,hs_lastmodifieddate')
+    ]);
+    contacts = cr.results||[];
+    deals = dr.results||[];
+    // Mark connected
+    stat('✓ '+deals.length+' deals · '+contacts.length+' contacts','var(--green)');
+    document.getElementById('conn-pill').classList.add('live');
+    document.getElementById('conn-label').textContent = 'Live — HubSpot';
+    btn.textContent='Reconnect'; btn.disabled=false;
+    document.getElementById('dash-sub').textContent = 'Connected to HubSpot. Your live data is below.';
+    updateMetrics(); renderDash(); populateStages();
+  } catch(e){
+    const msg = e.message==='401'?'Invalid token — regenerate in HubSpot Private Apps':
+                e.message==='403'?'Missing scopes — check contacts.read and deals.read':
+                'Connection failed. Check your token and try again.';
+    stat('✗ '+msg,'var(--red)');
+    btn.textContent='Connect to HubSpot'; btn.disabled=false;
+  }
+}
+function stat(html,color){ const el=document.getElementById('cstat'); el.innerHTML=html; el.style.color=color; }
+
+// ── HELPERS ──────────────────────────────────────────────
+function daysAgo(d){ return Math.floor((Date.now()-new Date(d))/86400000); }
+function isTarget(t){ if(!t) return false; const tl=t.toLowerCase(); return TITLES.some(tt=>tl.includes(tt)); }
+function initials(name){ return name.split(' ').map(n=>n[0]||'').join('').toUpperCase().slice(0,2)||'?'; }
+function stageCol(s){ return {appointmentscheduled:'bb',qualifiedtobuy:'ba',presentationscheduled:'bo',decisionmakerboughtin:'ba',contractsent:'bo',closedwon:'bg',closedlost:'br'}[s]||'bb'; }
+function fmtAmt(a){ return a?'$'+Number(a).toLocaleString():'—'; }
+
+// ── METRICS ──────────────────────────────────────────────
+function updateMetrics(){
+  const open = deals.filter(d=>!['closedwon','closedlost'].includes(d.properties.dealstage));
+  const atRisk = open.filter(d=>daysAgo(d.properties.hs_lastmodifieddate)>14);
+  const prio = contacts.filter(c=>isTarget(c.properties.jobtitle));
+  document.getElementById('m1').textContent = open.length;
+  document.getElementById('m2').textContent = contacts.length;
+  document.getElementById('m3').textContent = atRisk.length;
+  document.getElementById('m3').style.color = atRisk.length>0?'var(--red)':'var(--text)';
+  document.getElementById('m4').textContent = prio.length;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDash(){
+  // Deals
+  const top=[...deals].sort((a,b)=>new Date(b.properties.hs_lastmodifieddate)-new Date(a.properties.hs_lastmodifieddate)).slice(0,6);
+  document.getElementById('dd').innerHTML = top.length ? `<table><thead><tr><th>Deal</th><th>Stage</th><th>Amount</th><th>Last touch</th></tr></thead><tbody>`+
+    top.map(d=>{const p=d.properties,ds=daysAgo(p.hs_lastmodifieddate),dc=ds>14?'br':ds>7?'ba':'bg';
+      return `<tr><td style="font-weight:500">${p.dealname||'Unnamed'}</td><td><span class="bdg ${stageCol(p.dealstage)}" style="font-size:10px">${(p.dealstage||'').replace(/_/g,' ')}</span></td><td style="font-family:'DM Mono',monospace;font-size:12px">${fmtAmt(p.amount)}</td><td><span class="bdg ${dc}">${ds}d ago</span></td></tr>`;
+    }).join('')+'</tbody></table>' : '<div class="empty">No deals found</div>';
+  // Contacts
+  const prio=contacts.filter(c=>isTarget(c.properties.jobtitle)).slice(0,6);
+  document.getElementById('dc').innerHTML = prio.length ? `<table><thead><tr><th>Name</th><th>Title</th><th>Company</th></tr></thead><tbody>`+
+    prio.map(c=>{const p=c.properties,name=[p.firstname,p.lastname].filter(Boolean).join(' ')||'Unknown';
+      return `<tr style="cursor:pointer" onclick="logFor('${c.id}','${esc(name)}','${esc(p.jobtitle||'')}','${esc(p.company||'')}')"><td><span class="ava">${initials(name)}</span>${name}</td><td><span class="bdg bo" style="font-size:10px">${p.jobtitle||'—'}</span></td><td style="color:var(--text2);font-size:12px">${p.company||'—'}</td></tr>`;
+    }).join('')+'</tbody></table>' : '<div class="empty">No target-title contacts found</div>';
+}
+
+// ── DEALS ─────────────────────────────────────────────────
+function populateStages(){
+  const stages=[...new Set(deals.map(d=>d.properties.dealstage).filter(Boolean))];
+  document.getElementById('dsf').innerHTML='<option value="">All stages</option>'+stages.map(s=>`<option value="${s}">${s.replace(/_/g,' ')}</option>`).join('');
+  renderDeals();
+}
+function renderDeals(){
+  const sf=document.getElementById('dsf').value, ss=document.getElementById('dss').value.toLowerCase();
+  const f=deals.filter(d=>(!sf||d.properties.dealstage===sf)&&(!ss||(d.properties.dealname||'').toLowerCase().includes(ss)));
+  document.getElementById('dtbl').innerHTML = f.length ? `<table><thead><tr><th>Deal</th><th>Stage</th><th>Amount</th><th>Close date</th><th>Last touch</th></tr></thead><tbody>`+
+    f.map(d=>{const p=d.properties,ds=daysAgo(p.hs_lastmodifieddate),dc=ds>14?'br':ds>7?'ba':'bg';
+      return `<tr><td style="font-weight:500">${p.dealname||'Unnamed'}</td><td><span class="bdg ${stageCol(p.dealstage)}" style="font-size:10px">${(p.dealstage||'').replace(/_/g,' ')}</span></td><td style="font-family:'DM Mono',monospace;font-size:12px">${fmtAmt(p.amount)}</td><td style="font-size:12px;color:var(--text2)">${p.closedate?new Date(p.closedate).toLocaleDateString():'—'}</td><td><span class="bdg ${dc}">${ds}d ago</span></td></tr>`;
+    }).join('')+'</tbody></table>' : '<div class="empty">No deals match</div>';
+}
+
+// ── CONTACTS ──────────────────────────────────────────────
+function renderContacts(){
+  const tf=document.getElementById('ctf').value.toLowerCase(), ss=document.getElementById('css').value.toLowerCase();
+  const f=contacts.filter(c=>{const p=c.properties,t=(p.jobtitle||'').toLowerCase(),n=[p.firstname,p.lastname,p.company].join(' ').toLowerCase();return(!tf||t.includes(tf))&&(!ss||n.includes(ss));});
+  document.getElementById('ctbl').innerHTML = f.length ? `<table><thead><tr><th>Name</th><th>Title</th><th>Company</th><th>Email</th><th></th></tr></thead><tbody>`+
+    f.slice(0,50).map(c=>{const p=c.properties,name=[p.firstname,p.lastname].filter(Boolean).join(' ')||'Unknown';
+      return `<tr><td><span class="ava">${initials(name)}</span>${name}</td><td style="font-size:12px">${p.jobtitle||'—'}</td><td style="font-size:12px;color:var(--text2)">${p.company||'—'}</td><td style="font-size:12px;color:var(--text2)">${p.email||'—'}</td><td><button class="btn btn-sm" onclick="logFor('${c.id}','${esc(name)}','${esc(p.jobtitle||'')}','${esc(p.company||'')}')">Log call</button></td></tr>`;
+    }).join('')+'</tbody></table>' : '<div class="empty">No contacts match</div>';
+}
+
+// ── CADENCE ───────────────────────────────────────────────
+function renderCadence(){
+  const open=deals.filter(d=>!['closedwon','closedlost'].includes(d.properties.dealstage))
+    .map(d=>({...d,ds:daysAgo(d.properties.hs_lastmodifieddate)})).sort((a,b)=>b.ds-a.ds);
+  document.getElementById('cadtbl').innerHTML = open.length ? `<table><thead><tr><th>Deal</th><th>Stage</th><th>Days silent</th><th>Risk</th><th></th></tr></thead><tbody>`+
+    open.slice(0,15).map(d=>{const p=d.properties,r=d.ds>14?['br','High']:d.ds>7?['ba','Med']:['bg','Low'];
+      return `<tr><td style="font-weight:500">${p.dealname||'Unnamed'}</td><td style="font-size:12px;color:var(--text2)">${(p.dealstage||'').replace(/_/g,' ')}</td><td><span class="bdg ${r[0]}">${d.ds}d</span></td><td><span class="bdg ${r[0]}">${r[1]}</span></td><td><button class="btn btn-sm" onclick="go('log',document.querySelector('.ni:nth-child(2)'))">Log call</button></td></tr>`;
+    }).join('')+'</tbody></table>' : '<div class="empty">Connect HubSpot to load cadence</div>';
+  // At-risk panel
+  const risk=open.filter(d=>d.ds>14).slice(0,5);
+  document.getElementById('atrisk').innerHTML = risk.length ? risk.map(d=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:500;font-size:13px;">${d.properties.dealname||'Unnamed'}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px;">${d.ds} days silent · ${(d.properties.dealstage||'').replace(/_/g,' ')}</div>
+    </div>`).join('') : '<div style="font-size:13px;color:var(--text3);padding:10px 0;">No at-risk deals — great!</div>';
+}
+
+// ── LOG CALL ──────────────────────────────────────────────
+function esc(s){ return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function srchC(q){
+  clearTimeout(stimer);
+  const box=document.getElementById('lcsugg');
+  if(!q||q.length<2){box.style.display='none';return;}
+  stimer=setTimeout(()=>{
+    const m=contacts.filter(c=>[c.properties.firstname,c.properties.lastname,c.properties.company,c.properties.jobtitle].join(' ').toLowerCase().includes(q.toLowerCase())).slice(0,6);
+    if(!m.length){box.style.display='none';return;}
+    box.style.display='block';
+    box.innerHTML=m.map(c=>{const p=c.properties,name=[p.firstname,p.lastname].filter(Boolean).join(' ')||'Unknown';
+      return `<div class="sug-item" onclick="selC('${c.id}','${esc(name)}','${esc(p.jobtitle||'')}','${esc(p.company||'')}')">${name}<span style="color:var(--text3);font-size:11px;margin-left:6px;">${p.jobtitle||''} ${p.company?'· '+p.company:''}</span></div>`;
+    }).join('');
+  },200);
+}
+function selC(id,name,title,co){
+  document.getElementById('lcid').value=id;
+  document.getElementById('lcs').value='';
+  document.getElementById('lcsugg').style.display='none';
+  const el=document.getElementById('lcsel');
+  el.style.display='flex';
+  el.innerHTML=`<span>✓ ${name}${title?' · '+title:''}${co?' · '+co:''}</span><button onclick="clrC()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;padding:0;">×</button>`;
+  prevLog();
+}
+function clrC(){ document.getElementById('lcid').value=''; document.getElementById('lcsel').style.display='none'; prevLog(); }
+function logFor(id,name,title,co){ go('log',null); setTimeout(()=>selC(id,name,title,co),50); }
+
+function prevLog(){
+  const sel=document.getElementById('lcsel');
+  const cname = sel.style.display!=='none' ? (sel.querySelector('span')?.textContent||'') : '';
+  const dt=document.getElementById('ldt').value||new Date().toLocaleString();
+  const dur=document.getElementById('ldur').value;
+  const notes=document.getElementById('lnotes').value||'[No notes entered]';
+  const outcome=document.querySelector('#lout .tog.on')?.textContent||'Follow-up scheduled';
+  const next=document.getElementById('lnext').value;
+  document.getElementById('lprev').textContent =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CALL LOG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${cname?'CONTACT:  '+cname+'\n':''}DATE:     ${dt}${dur?'\nDURATION: '+dur+' min':''}
+OUTCOME:  ${outcome}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTES:
+${notes}${next?'\n\nNEXT STEP:\n'+next:''}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+}
+
+function bigCopy(){
+  const text=document.getElementById('lprev').textContent;
+  if(text.includes('Fill in the form')){document.getElementById('lres').innerHTML='<div class="alert aw">Fill in at least the notes before copying.</div>';return;}
+  navigator.clipboard.writeText(text).then(()=>{
+    const b=document.getElementById('copybig');
+    b.textContent='✓ Copied! Now paste into HubSpot';
+    b.classList.add('copied');
+    setTimeout(()=>{b.textContent='📋 Copy call log to clipboard';b.classList.remove('copied');},3000);
+  }).catch(()=>{
+    // Fallback for browsers that block clipboard
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    const b=document.getElementById('copybig');
+    b.textContent='✓ Copied!'; b.classList.add('copied');
+    setTimeout(()=>{b.textContent='📋 Copy call log to clipboard';b.classList.remove('copied');},3000);
+  });
+}
+
+// ── RATES ─────────────────────────────────────────────────
+function calcR(){
+  const pay=+document.getElementById('rp').value||0, wks=+document.getElementById('rw').value||13,
+        bY=+document.getElementById('rby').value||22.5, bA=+document.getElementById('rba').value||17,
+        margin=+document.getElementById('rm').value||18, mult=+document.getElementById('rs').value||1;
+  const billY=Math.round((pay*(1+bY/100))/(1-margin/100)*mult);
+  const billA=Math.round((pay*(1+bA/100))/(1-margin/100)*mult);
+  const diff=billA-billY, cheap=diff>0, tot=Math.abs(diff*wks);
+  document.getElementById('rcards').innerHTML=`
+    <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px"><div style="font-size:22px;font-weight:600;color:var(--accent2)">$${billY.toLocaleString()}</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Your bill/wk</div></div>
+    <div style="text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px"><div style="font-size:22px;font-weight:600;color:var(--text2)">$${billA.toLocaleString()}</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Aya est./wk</div></div>
+    <div style="text-align:center;background:var(--bg3);border:1px solid ${cheap?'var(--green)':'var(--red)'};border-radius:10px;padding:16px"><div style="font-size:22px;font-weight:600;color:${cheap?'var(--green)':'var(--red)'}">${cheap?'+':'−'}$${Math.abs(diff).toLocaleString()}</div><div style="font-size:11px;color:${cheap?'var(--green)':'var(--red)'};margin-top:3px">${cheap?'You cheaper/wk':'Aya cheaper/wk'}</div></div>`;
+  document.getElementById('rnarr').innerHTML=`At $${pay.toLocaleString()}/wk gross over ${wks} weeks, your total bill is <strong style="color:${cheap?'var(--green)':'var(--red)'}">$${tot.toLocaleString()} ${cheap?'less':'more'}</strong> than an equivalent Aya placement. Your higher burden adds $${Math.round((bY-bA)/100*pay)}/wk — recoverable through value positioning on compliance and speed-to-fill.`;
+}
+
+// ── EMAIL DRAFTS ──────────────────────────────────────────
+function copyDraft(id,btn){
+  const text=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ Copied!';setTimeout(()=>btn.textContent='Copy draft',2000);});
+}
+
+// ── PREVIEW ON LOAD ───────────────────────────────────────
+prevLog();
+</script>
+</body>
+</html>
